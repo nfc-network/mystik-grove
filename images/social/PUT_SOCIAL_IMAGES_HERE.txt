@@ -1,0 +1,12 @@
+PUT YOUR SIX CARD PHOTOS IN THIS FOLDER.
+
+Suggested names:
+  facebook.jpg, instagram.jpg, tiktok.jpg,
+  google-reviews.jpg, google-maps.jpg, messenger.jpg
+
+- Portrait photos, at least 900 x 1200 px (1200 x 1600 px is better).
+- Use original files, not screenshots.
+- Then open js/app.js and set each platform's  image  line,
+  for example:  image: "images/social/facebook.jpg",
+
+Full instructions: see README.txt in the main folder.

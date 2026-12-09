@@ -1,0 +1,8 @@
+PUT YOUR LOGO IN THIS FOLDER.
+
+- Transparent PNG (at least 500 px wide, 1000 px is best) or SVG.
+- Example name: mystik-grove-logo.png
+- Then open js/app.js and set:  const INTRO_LOGO = "images/logo/mystik-grove-logo.png";
+
+Full instructions: see README.txt in the main folder.
+You can delete this text file once your logo is here.

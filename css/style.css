@@ -1,0 +1,1037 @@
+/* =========================================================
+   MYSTIK GROVE — STYLE SHEET
+
+   Brand palette
+   Deep teal  #064D53    Teal        #14585D
+   Mist       #92B4B7    Pale aqua   #C9E0E4
+   Soft white #FBFEFE    Ink         #092F32
+
+   Sections in this file:
+   1. Base and variables
+   2. Shared button behaviour (.swipe)
+   3. Intro screen
+   4. Landing page frame (header, hero)
+   5. 3D carousel and cards
+   6. Carousel controls and footer
+   7. Responsive breakpoints
+   8. Reduced motion
+   ========================================================= */
+
+
+/* ---------- 1. Base and variables ---------- */
+
+:root {
+  --deep: #064D53;
+  --teal: #14585D;
+  --mist: #92B4B7;
+  --pale: #C9E0E4;
+  --paper: #FBFEFE;
+  --ink: #092F32;
+  --muted: #4E7073;
+
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --fast: .35s;                       /* background colour fade speed */
+  --page-pad: clamp(20px, 5vw, 96px);
+  --max-width: 1440px;
+  --radius: 3px;                      /* rectangular cards */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  min-width: 320px;
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "DM Sans", system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button,
+a {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+}
+
+
+/* ---------- 2. Shared button behaviour ----------
+   Any element with class "swipe" gets a colour panel that
+   slides in from the left on hover or keyboard focus.
+   Each button sets its own --fill colour. */
+
+.swipe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color .4s var(--ease), border-color .4s var(--ease),
+              transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+
+.swipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill, var(--deep));
+  transform: translateX(-101%);
+  transition: transform .5s var(--ease);
+}
+
+.swipe:hover::before,
+.swipe:focus-visible::before {
+  transform: translateX(0);
+}
+
+
+/* ---------- 3. Intro screen ---------- */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--paper);
+  background: linear-gradient(170deg, #14585D 0%, #064D53 52%, #03262A 100%);
+  transition: opacity .9s ease, visibility .9s;
+}
+
+.intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Darkening vignette that fades in at the start */
+.intro-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(3, 38, 42, 0) 0%, rgba(2, 22, 25, .7) 85%);
+  animation: shadeIn 1.6s ease forwards;
+}
+
+@keyframes shadeIn {
+  to { opacity: 1; }
+}
+
+/* Circles that expand outward from the centre */
+.intro-rings {
+  position: absolute;
+  inset: 0;
+  transition: opacity .3s ease;
+}
+
+.intro-rings span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60vmin;
+  height: 60vmin;
+  border: 1px solid rgba(201, 224, 228, .35);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.15);
+  animation: ringOut 2.2s var(--ease) forwards;
+}
+
+.intro-rings span:nth-child(2) {
+  animation-delay: .3s;
+}
+
+.intro-rings span:nth-child(3) {
+  animation-delay: .6s;
+}
+
+@keyframes ringOut {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.15);
+  }
+  20% {
+    opacity: .9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4);
+  }
+}
+
+/* The "poof": a soft white flash plus small particles */
+.intro-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46vmin;
+  height: 46vmin;
+  margin: -23vmin 0 0 -23vmin;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(.1);
+  background: radial-gradient(circle, #FBFEFE 0%, rgba(201, 224, 228, .75) 28%, rgba(146, 180, 183, 0) 70%);
+}
+
+.intro.is-poof .intro-flash {
+  animation: flash .75s var(--ease) forwards;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0;
+    transform: scale(.1);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+.intro-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  background: var(--pale);
+  opacity: 0;
+}
+
+.intro.is-poof .particle {
+  animation: particle 1s var(--ease) forwards;
+}
+
+@keyframes particle {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(.6);
+  }
+  70% {
+    opacity: .8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(.2);
+  }
+}
+
+/* Logo, brand name, and button */
+.intro-content {
+  position: relative;
+  z-index: 1;
+  width: min(88%, 420px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.intro.is-poof .intro-content {
+  pointer-events: auto;
+}
+
+.intro-content > * {
+  opacity: 0;
+}
+
+.intro.is-poof .intro-content > * {
+  animation: contentIn .9s var(--ease) both;
+}
+
+.intro.is-poof .intro-content > :nth-child(1) { animation-delay: .10s; }
+.intro.is-poof .intro-content > :nth-child(2) { animation-delay: .18s; }
+.intro.is-poof .intro-content > :nth-child(3) { animation-delay: .26s; }
+.intro.is-poof .intro-content > :nth-child(4) { animation-delay: .34s; }
+.intro.is-poof .intro-content > :nth-child(5) { animation-delay: .42s; }
+.intro.is-poof .intro-content > :nth-child(6) { animation-delay: .50s; }
+
+@keyframes contentIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(.97);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.brand-mark {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(251, 254, 254, .6);
+  border-radius: 50%;
+  font: 800 40px/1 "Manrope", sans-serif;
+}
+
+.intro-logo {
+  width: auto;
+  height: auto;
+  max-width: min(220px, 55vw);
+  max-height: 130px;
+  margin: 0 auto 26px;
+  object-fit: contain;
+}
+
+.intro-kicker {
+  margin: 0 0 12px;
+  color: var(--pale);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.intro-title {
+  margin: 0;
+  font: 700 clamp(40px, 7vw, 60px)/1.05 "Manrope", sans-serif;
+  letter-spacing: -.04em;
+}
+
+.intro-copy {
+  max-width: 320px;
+  margin: 16px auto 32px;
+  color: rgba(251, 254, 254, .8);
+  font-size: 15px;
+}
+
+/* Pill button used for "Continue" */
+.pill-button {
+  --fill: var(--pale);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 30px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--deep);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pill-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(3, 38, 42, .25);
+}
+
+.pill-button:active {
+  transform: translateY(0) scale(.98);
+}
+
+.pill-button .arrow {
+  display: inline-block;
+  transition: transform .4s var(--ease);
+}
+
+.pill-button:hover .arrow {
+  transform: translateX(4px);
+}
+
+
+/* ---------- 4. Landing page frame ---------- */
+
+.site {
+  min-height: 100vh;
+  opacity: 0;
+  transition: opacity .9s ease;
+  background: linear-gradient(165deg, #FBFEFE 0%, #EFF8F9 42%, #D8EBEE 100%);
+}
+
+.site.is-visible {
+  opacity: 1;
+}
+
+.site-header {
+  position: relative;
+  z-index: 5;
+  height: 84px;
+  padding: 0 var(--page-pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(9, 47, 50, .08);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--deep);
+  text-decoration: none;
+  font: 700 15px "Manrope", sans-serif;
+  letter-spacing: -.02em;
+}
+
+.wordmark-symbol {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--teal);
+  border-radius: 50%;
+  color: var(--teal);
+  font: 800 14px "Manrope", sans-serif;
+}
+
+.header-link {
+  --fill: var(--deep);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid var(--teal);
+  border-radius: 999px;
+  color: var(--teal);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.header-link:hover,
+.header-link:focus-visible {
+  color: var(--paper);
+  border-color: var(--deep);
+}
+
+/* Hero: the coloured blur layers live here */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: calc(100vh - 84px);
+  padding: clamp(40px, 7vh, 84px) var(--page-pad) clamp(28px, 5vh, 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 4vh, 40px);
+}
+
+.ambient {
+  position: absolute;
+  z-index: -1;
+  inset: -18%;
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(90px) saturate(1.05);
+  transition: opacity var(--fast) ease;
+}
+
+.ambient.is-on {
+  opacity: .6;
+}
+
+.hero-heading,
+.carousel-area,
+.carousel-footer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--max-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-heading {
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.eyebrow-line {
+  width: 28px;
+  height: 1px;
+  background: var(--teal);
+}
+
+.hero-heading h1 {
+  margin: 0;
+  color: var(--deep);
+  font: 700 clamp(36px, 5.4vw, 76px)/1.04 "Manrope", sans-serif;
+  letter-spacing: -.045em;
+}
+
+.hero-heading h1 em {
+  color: var(--teal);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.hero-description {
+  max-width: 460px;
+  margin: 18px auto 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+
+/* ---------- 5. 3D carousel and cards ---------- */
+
+.carousel-area {
+  margin-top: clamp(12px, 3vh, 32px);
+}
+
+.carousel-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 38vw, 480px);
+  overflow: hidden;
+  perspective: 1400px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carousel-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.carousel-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+/* One rectangular card per platform.
+   --card-tint  = the card colour (set per card in app.js)
+   --card-ink   = text colour that reads well on that colour */
+.social-card {
+  --card-tint: var(--teal);
+  --card-ink: var(--paper);
+  --emblem-line: rgba(251, 254, 254, .5);
+  --emblem-fill: rgba(251, 254, 254, .12);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(200px, 22vw, 300px);
+  height: clamp(290px, 30vw, 380px);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--card-tint);
+  color: var(--card-ink);
+  box-shadow: 0 22px 50px rgba(6, 77, 83, .16);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition: transform .8s var(--ease), opacity .6s var(--ease),
+              filter .6s var(--ease), box-shadow .6s var(--ease);
+}
+
+.social-card[data-tone="light"] {
+  --card-ink: var(--ink);
+  --emblem-line: rgba(9, 47, 50, .35);
+  --emblem-fill: rgba(251, 254, 254, .5);
+}
+
+.social-card.is-active {
+  box-shadow: 0 30px 60px rgba(6, 77, 83, .22);
+}
+
+.social-card.is-hidden {
+  pointer-events: none;
+}
+
+.carousel-viewport.is-dragging .social-card {
+  transition: none;
+}
+
+.card-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.card-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 77, 83, 0) 30%, rgba(6, 77, 83, .55) 100%);
+}
+
+.card-content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: clamp(18px, 2.4vw, 26px) clamp(16px, 2vw, 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.card-topline {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .8;
+}
+
+/* Social logo sits in the middle, inside a soft ring that
+   takes the card's colour, so it blends into the page. */
+.card-emblem {
+  width: clamp(84px, 8vw, 104px);
+  height: clamp(84px, 8vw, 104px);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--emblem-line);
+  border-radius: 50%;
+  background: var(--emblem-fill);
+  transition: transform .6s var(--ease);
+}
+
+.social-card.is-active .card-emblem {
+  transform: scale(1.04);
+}
+
+.card-emblem svg {
+  width: 44%;
+  height: 44%;
+  display: block;
+  fill: currentColor;
+}
+
+.card-emblem svg.stroke-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card-bottom {
+  width: 100%;
+}
+
+.card-title {
+  margin: 0 0 6px;
+  font: 700 clamp(19px, 1.8vw, 23px)/1.15 "Manrope", sans-serif;
+  letter-spacing: -.03em;
+}
+
+.card-description {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: .88;
+}
+
+/* Card button: fills from the left on hover */
+.card-link {
+  --fill: var(--card-ink);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--card-ink);
+  border-radius: 2px;
+  color: var(--card-ink);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.card-link:hover,
+.card-link:focus-visible {
+  color: var(--card-tint);
+  transform: translateY(-2px);
+}
+
+.card-link .arrow {
+  display: inline-block;
+  transition: transform .4s var(--ease);
+}
+
+.card-link:hover .arrow {
+  transform: translate(3px, -3px);
+}
+
+
+/* ---------- 6. Carousel controls and footer ---------- */
+
+.arrow-button {
+  --fill: var(--deep);
+  position: absolute;
+  top: 50%;
+  z-index: 20;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(6, 77, 83, .25);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--deep);
+  font-size: 18px;
+  line-height: 1;
+  box-shadow: 0 8px 22px rgba(6, 77, 83, .12);
+}
+
+.arrow-button:hover,
+.arrow-button:focus-visible {
+  color: var(--paper);
+  border-color: var(--deep);
+}
+
+.arrow-button:active {
+  transform: scale(.94);
+}
+
+.arrow-prev {
+  left: 0;
+}
+
+.arrow-next {
+  right: 0;
+}
+
+.carousel-footer {
+  margin-top: clamp(20px, 4vh, 36px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.carousel-instruction {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.instruction-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.carousel-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Bars are visually thin, but the button area is larger for tapping */
+.pagination-dot {
+  width: 30px;
+  height: 22px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  transition: width .45s var(--ease);
+}
+
+.pagination-dot::before {
+  content: "";
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(6, 77, 83, .22);
+}
+
+.pagination-dot:hover::before {
+  background: rgba(6, 77, 83, .45);
+}
+
+.pagination-dot[aria-current="true"] {
+  width: 48px;
+}
+
+.pagination-dot[aria-current="true"]::before {
+  background: var(--deep);
+}
+
+.slide-count {
+  justify-self: end;
+  color: var(--deep);
+  font: 600 13px "Manrope", sans-serif;
+  letter-spacing: .06em;
+}
+
+.count-divider {
+  padding: 0 6px;
+  color: var(--mist);
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 22px var(--page-pad);
+  border-top: 1px solid rgba(9, 47, 50, .08);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+
+/* ---------- 7. Responsive breakpoints ---------- */
+
+/* Tablets and small laptops */
+@media (max-width: 1024px) {
+  .carousel-viewport {
+    height: clamp(330px, 46vw, 420px);
+  }
+
+  .social-card {
+    width: clamp(200px, 28vw, 260px);
+  }
+
+  .arrow-prev {
+    left: 4px;
+  }
+
+  .arrow-next {
+    right: 4px;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .site-header {
+    height: 68px;
+  }
+
+  .wordmark {
+    font-size: 14px;
+  }
+
+  .hero {
+    min-height: auto;
+    padding-top: 40px;
+    gap: 18px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: .16em;
+  }
+
+  .hero-description {
+    font-size: 15px;
+  }
+
+  .carousel-viewport {
+    height: 380px;
+  }
+
+  .social-card {
+    width: min(64vw, 230px);
+    height: 330px;
+  }
+
+  .arrow-button {
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    font-size: 16px;
+  }
+
+  .carousel-footer {
+    grid-template-columns: 1fr auto;
+  }
+
+  .carousel-instruction {
+    font-size: 10px;
+  }
+
+  .footer-right {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .slide-count {
+    grid-row: 1;
+  }
+
+  .header-logo {
+    height: 34px;
+    max-width: 130px;
+  }
+
+  .site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Large desktops and big screens */
+@media (min-width: 1600px) {
+  .hero-heading h1 {
+    font-size: 84px;
+  }
+
+  .social-card {
+    width: 320px;
+    height: 400px;
+  }
+}
+
+
+/* ---------- 7b. Header logo ---------- */
+
+.header-logo {
+  height: 44px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  display: block;
+}
+
+
+/* ---------- 7c. Brand logo in the centre of each card ----------
+   The logo sits on a soft white disc so its colours stay true
+   on every card colour. */
+
+.card-emblem.has-logo {
+  border: 0;
+  background: var(--paper);
+  box-shadow: 0 10px 24px rgba(6, 77, 83, .18);
+}
+
+.emblem-logo {
+  width: 58%;
+  height: 58%;
+  object-fit: contain;
+  display: block;
+}
+
+
+/* ---------- 7d. Footer: pagination and back arrow ---------- */
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.footer-arrow {
+  --fill: var(--deep);
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(6, 77, 83, .25);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--deep);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.footer-arrow:hover,
+.footer-arrow:focus-visible {
+  color: var(--paper);
+  border-color: var(--deep);
+}
+
+.footer-arrow:active {
+  transform: scale(.94);
+}
+
+
+/* ---------- 7e. Touch handling ----------
+   Vertical scrolling stays with the browser, and sideways
+   touches are handled by app.js so the cards follow the finger. */
+
+.carousel-viewport,
+.social-card {
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* ---------- 8. Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

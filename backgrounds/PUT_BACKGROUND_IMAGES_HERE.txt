@@ -1,0 +1,8 @@
+OPTIONAL: PUT WIDE BACKGROUND PHOTOS IN THIS FOLDER.
+
+- Landscape, at least 1920 x 1080 px.
+- Example name: facebook-bg.jpg
+- Then open js/app.js and set that platform's  backgroundImage  line,
+  for example:  backgroundImage: "backgrounds/facebook-bg.jpg",
+
+Leave empty if you do not need one. Full instructions: README.txt.
